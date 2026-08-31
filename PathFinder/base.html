@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder AI — Next-Gen Learning Trails</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: rgba(22, 31, 49, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .badge-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #818cf8;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 992px) {
+            .layout-grid {
+                grid-template-columns: 420px 1fr;
+            }
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        button.btn-gradient {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px var(--accent-glow);
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        button.btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px var(--accent-glow);
+        }
+
+        button.btn-gradient:active {
+            transform: translateY(0);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--card-border);
+            padding: 1.25rem 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card .val {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .lbl {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid var(--card-border);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            transition: width 0.4s ease;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 1.75rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .timeline-card {
+            position: relative;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .timeline-card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateX(4px);
+        }
+
+        .timeline-card::before {
+            content: '';
+            position: absolute;
+            left: -1.85rem;
+            top: 1.5rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            border: 3px solid #6366f1;
+            transition: all 0.2s ease;
+        }
+
+        .timeline-card.completed::before {
+            border-color: var(--accent-emerald);
+            background: var(--accent-emerald);
+        }
+
+        .node-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .node-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .type-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+        }
+
+        .ai-insight {
+            margin-top: 0.85rem;
+            padding: 0.85rem;
+            background: rgba(99, 102, 241, 0.08);
+            border-left: 3px solid #6366f1;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.875rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .node-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .btn-action {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-action.active {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* =========================================================
+           AI CHATBOT
+           ========================================================= */
+
+        .chatbot-button {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px var(--accent-glow);
+            z-index: 1000;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.08);
+        }
+
+        .chatbot-panel {
+            position: fixed;
+            right: 25px;
+            bottom: 95px;
+            width: 380px;
+            max-width: calc(100vw - 30px);
+            height: 520px;
+            background: rgba(15, 23, 42, 0.97);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            backdrop-filter: blur(16px);
+        }
+
+        .chatbot-panel.open {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background: var(--accent-gradient);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-size: 1rem;
+        }
+
+        .chat-header small {
+            opacity: 0.85;
+        }
+
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 0.75rem 0.9rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .chat-message.ai {
+            align-self: flex-start;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-send {
+            width: auto !important;
+            margin: 0 !important;
+            padding: 0.7rem 1rem !important;
+        }
+
+        .chat-send:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 500px) {
+            .chatbot-panel {
+                right: 15px;
+                bottom: 85px;
+                width: calc(100vw - 30px);
+                height: 500px;
+            }
+
+            .chatbot-button {
+                right: 15px;
+                bottom: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="badge-logo">✨ PathFinder AI 2.0</div>
+
+        <h1>Personalized Learning Trails</h1>
+
+        <p>
+            Smart, dynamic roadmaps calculated directly from your target
+            career goals and current skill gaps.
+        </p>
+    </header>
+
+
+    <div class="layout-grid">
+
+        <!-- =====================================================
+             INPUT FORM
+             ===================================================== -->
+
+        <div class="glass-panel">
+
+            <div class="panel-title">
+                🎯 Configure Profile
+            </div>
+
+            <form id="pathForm">
+
+                <div class="form-group">
+
+                    <label for="learnerName">
+                        Learner Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="learnerName"
+                        placeholder="e.g. Rame"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="learningGoal">
+                        Target Role or Objective
+                    </label>
+
+                    <textarea
+                        id="learningGoal"
+                        rows="3"
+                        placeholder="e.g. I want to become a Backend Developer"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="currentLevel">
+                        Current Level
+                    </label>
+
+                    <select id="currentLevel">
+
+                        <option value="Beginner">
+                            Beginner
+                        </option>
+
+                        <option value="Intermediate">
+                            Intermediate
+                        </option>
+
+                        <option value="Advanced">
+                            Advanced
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="weeklyHours">
+                        Weekly Availability (Hours)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="weeklyHours"
+                        value="5"
+                        min="1"
+                        max="40"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="prefFormat">
+                        Preferred Learning Format
+                    </label>
+
+                    <select id="prefFormat">
+
+                        <option value="No preference">
+                            Mixed Formats
+                        </option>
+
+                        <option value="Video Courses">
+                            Video Courses
+                        </option>
+
+                        <option value="Hands-on Projects">
+                            Hands-on Labs
+                        </option>
+
+                        <option value="Books & Articles">
+                            Reading / Docs
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="knownSkills">
+                        Known Skills (Comma Separated)
+                    </label>
+
+                    <input
+                        type="text"
+                        id="knownSkills"
+                        placeholder="e.g. html, git"
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn-gradient"
+                    id="generateBtn"
+                >
+                    Map My Trail 🚀
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- =====================================================
+             OUTPUT DASHBOARD
+             ===================================================== -->
+
+        <div>
+
+            <div
+                id="welcomePlaceholder"
+                class="glass-panel"
+                style="text-align: center; padding: 4rem 2rem;"
+            >
+
+                <h3
+                    style="font-size: 1.5rem; font-weight: 700;"
+                >
+                    Your Trail Matrix is Ready to Be Built
+                </h3>
+
+                <p
+                    style="color: var(--text-secondary); margin-top: 0.5rem;"
+                >
+                    Fill out the parameters on the left and submit
+                    to generate your persistent roadmap.
+                </p>
+
+            </div>
+
+
+            <div
+                id="dashboardSection"
+                class="glass-panel hidden"
+            >
+
+                <div
+                    class="panel-title"
+                    id="dashboardTitle"
+                >
+                    Learner Dashboard
+                </div>
+
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <div
+                            class="val"
+                            id="statTime"
+                        >
+                            0 Wks
+                        </div>
+
+                        <div class="lbl">
+                            Est. Time
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div
+                            class="val"
+                            id="statNodes"
+                        >
+                            0
+                        </div>
+
+                        <div class="lbl">
+                            Milestones
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat-card">
+
+                        <div
+                            class="val"
+                            id="statCompleted"
+                        >
+                            0%
+                        </div>
+
+                        <div class="lbl">
+                            Progress
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="progress-bar-container">
+
+                    <div
+                        class="progress-bar-fill"
+                        id="progressFill"
+                    ></div>
+
+                </div>
+
+
+                <h4
+                    style="
+                        margin-bottom: 1.25rem;
+                        font-size: 1rem;
+                        color: var(--text-secondary);
+                    "
+                >
+                    GENERATED MILESTONES & REASONING
+                </h4>
+
+
+                <div
+                    class="timeline"
+                    id="timelineContainer"
+                ></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     AI CHATBOT BUTTON
+     ============================================================= -->
+
+<button
+    class="chatbot-button"
+    onclick="toggleChatbot()"
+    title="Open AI Mentor"
+>
+    🤖
+</button>
+
+
+<!-- =============================================================
+     AI CHATBOT PANEL
+     ============================================================= -->
+
+<div
+    class="chatbot-panel"
+    id="chatbotPanel"
+>
+
+    <div class="chat-header">
+
+        <div>
+
+            <h3>
+                🤖 PathFinder AI Mentor
+            </h3>
+
+            <small>
+                Personalized Learning Assistant
+            </small>
+
+        </div>
+
+
+        <button
+            class="chat-close"
+            onclick="toggleChatbot()"
+        >
+            ✕
+        </button>
+
+    </div>
+
+
+    <div
+        class="chat-messages"
+        id="chatMessages"
+    >
+
+        <div class="chat-message ai">
+
+            👋 Hi! I'm your PathFinder AI Mentor.
+
+            Ask me anything about your learning path, skills,
+            projects, or current topic.
+
+        </div>
+
+    </div>
+
+
+    <div class="chat-input-area">
+
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask your AI mentor..."
+            onkeydown="
+                if(event.key === 'Enter') {
+                    sendChatMessage();
+                }
+            "
+        >
+
+
+        <button
+            class="btn-gradient chat-send"
+            onclick="sendChatMessage()"
+            id="chatSendBtn"
+        >
+            Send
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================================================
+       API CONFIGURATION
+       ========================================================= */
+
+    const API_BASE_URL = "http://127.0.0.1:8000";
+
+    let activeRoadmap = [];
+
+
+    /* =========================================================
+       GENERATE LEARNING PATH
+       ========================================================= */
+
+    document
+        .getElementById('pathForm')
+        .addEventListener('submit', async function(e) {
+
+            e.preventDefault();
+
+
+            const generateBtn =
+                document.getElementById('generateBtn');
+
+            generateBtn.innerText =
+                "Generating AI Trail...";
+
+            generateBtn.disabled = true;
+
+
+            const rawSkills =
+                document.getElementById('knownSkills').value;
+
+
+            const knownSkillsList =
+                rawSkills
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+
+
+            const payload = {
+
+                name:
+                    document.getElementById('learnerName').value,
+
+                goal:
+                    document.getElementById('learningGoal').value,
+
+                current_level:
+                    document.getElementById('currentLevel').value,
+
+                weekly_hours:
+                    parseInt(
+                        document.getElementById('weeklyHours').value
+                    ),
+
+                preferred_format:
+                    document.getElementById('prefFormat').value,
+
+                known_skills:
+                    knownSkillsList
+
+            };
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${API_BASE_URL}/api/generate-path`,
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type':
+                                    'application/json'
+                            },
+
+                            body:
+                                JSON.stringify(payload)
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        `Server status: ${response.status}`
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                activeRoadmap =
+                    data.nodes;
+
+
+                document
+                    .getElementById('welcomePlaceholder')
+                    .classList
+                    .add('hidden');
+
+
+                document
+                    .getElementById('dashboardSection')
+                    .classList
+                    .remove('hidden');
+
+
+                document
+                    .getElementById('dashboardTitle')
+                    .innerText =
+                    `${data.learner_name}'s Trail Matrix`;
+
+
+                document
+                    .getElementById('statTime')
+                    .innerText =
+                    `~${data.total_estimated_weeks} Wks`;
+
+
+                document
+                    .getElementById('statNodes')
+                    .innerText =
+                    data.milestone_count;
+
+
+                renderTimeline();
+
+            }
+
+            catch (error) {
+
+                alert(
+                    `Error: ${error.message}\n` +
+                    `Make sure your FastAPI server is running!`
+                );
+
+            }
+
+            finally {
+
+                generateBtn.innerText =
+                    "Map My Trail 🚀";
+
+                generateBtn.disabled =
+                    false;
+
+            }
+
+        });
+
+
+    /* =========================================================
+       RENDER ROADMAP
+       ========================================================= */
+
+    function renderTimeline() {
+
+        const container =
+            document.getElementById('timelineContainer');
+
+        container.innerHTML = '';
+
+        let completedCount = 0;
+
+
+        activeRoadmap.forEach((item, index) => {
+
+            if (item.completed) {
+
+                completedCount++;
+
+            }
+
+
+            const div =
+                document.createElement('div');
+
+
+            div.className =
+                `timeline-card ${
+                    item.completed ? 'completed' : ''
+                }`;
+
+
+            div.innerHTML = `
+
+                <div class="node-meta">
+
+                    <div class="node-title">
+                        ${index + 1}. ${item.title}
+                    </div>
+
+                    <span class="type-tag">
+                        ${item.type}
+                    </span>
+
+                </div>
+
+
+                <div
+                    style="
+                        font-size: 0.8rem;
+                        color: var(--text-secondary);
+                    "
+                >
+
+                    ⏱️ Duration:
+                    <strong>
+                        ${item.duration_weeks} weeks
+                    </strong>
+
+                    |
+
+                    Prerequisites:
+                    <strong>
+                        ${item.prerequisites}
+                    </strong>
+
+                </div>
+
+
+                <div class="ai-insight">
+
+                    <strong>
+                        💡 AI Reasoning:
+                    </strong>
+
+                    ${item.reasoning}
+
+                </div>
+
+
+                <div class="node-actions">
+
+                    <button
+                        class="btn-action ${
+                            item.completed ? 'active' : ''
+                        }"
+                        onclick="toggleComplete(${index})"
+                    >
+
+                        ${
+                            item.completed
+                            ? '✓ Completed'
+                            : 'Mark Complete'
+                        }
+
+                    </button>
+
+
+                    <button
+                        class="btn-action"
+                        onclick="
+                            fetchExplanation(
+                                ${item.node_template_id || item.id}
+                            )
+                        "
+                    >
+                        Ask Assistant
+                    </button>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(div);
+
+        });
+
+
+        const progressPct =
+            activeRoadmap.length > 0
+            ? Math.round(
+                (completedCount / activeRoadmap.length) * 100
+              )
+            : 0;
+
+
+        document
+            .getElementById('statCompleted')
+            .innerText =
+            `${progressPct}%`;
+
+
+        document
+            .getElementById('progressFill')
+            .style.width =
+            `${progressPct}%`;
+
+    }
+
+
+    /* =========================================================
+       TOGGLE MILESTONE COMPLETE
+       ========================================================= */
+
+    async function toggleComplete(index) {
+
+        const item =
+            activeRoadmap[index];
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_BASE_URL}/api/nodes/${item.id}/toggle`,
+                    {
+                        method: 'PATCH'
+                    }
+                );
+
+
+            if (response.ok) {
+
+                const updated =
+                    await response.json();
+
+                activeRoadmap[index].completed =
+                    updated.completed;
+
+            }
+
+            else {
+
+                activeRoadmap[index].completed =
+                    !activeRoadmap[index].completed;
+
+            }
+
+        }
+
+        catch (err) {
+
+            activeRoadmap[index].completed =
+                !activeRoadmap[index].completed;
+
+        }
+
+
+        renderTimeline();
+
+    }
+
+
+    /* =========================================================
+       EXISTING AI EXPLANATION
+       ========================================================= */
+
+    async function fetchExplanation(templateId) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_BASE_URL}/api/explain/${templateId}`
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load explanation."
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            alert(
+                `AI Assistant Insight:\n\n${data.ai_explanation}`
+            );
+
+        }
+
+        catch (error) {
+
+            alert(
+                `Assistant error: ${error.message}`
+            );
+
+        }
+
+    }
+
+
+    /* =========================================================
+       AI CHATBOT
+       ========================================================= */
+
+    function toggleChatbot() {
+
+        const panel =
+            document.getElementById('chatbotPanel');
+
+
+        panel.classList.toggle('open');
+
+
+        if (panel.classList.contains('open')) {
+
+            document
+                .getElementById('chatInput')
+                .focus();
+
+        }
+
+    }
+
+
+    /* =========================================================
+       ADD MESSAGE TO CHAT
+       ========================================================= */
+
+    function addChatMessage(message, type) {
+
+        const messages =
+            document.getElementById('chatMessages');
+
+
+        const div =
+            document.createElement('div');
+
+
+        div.className =
+            `chat-message ${type}`;
+
+
+        div.innerText =
+            message;
+
+
+        messages.appendChild(div);
+
+
+        messages.scrollTop =
+            messages.scrollHeight;
+
+    }
+
+
+    /* =========================================================
+       SEND MESSAGE TO AI
+       ========================================================= */
+
+    async function sendChatMessage() {
+
+        const input =
+            document.getElementById('chatInput');
+
+
+        const sendBtn =
+            document.getElementById('chatSendBtn');
+
+
+        const question =
+            input.value.trim();
+
+
+        if (!question) {
+
+            return;
+
+        }
+
+
+        /* -----------------------------------------------------
+           Show user's message
+           ----------------------------------------------------- */
+
+        addChatMessage(
+            question,
+            "user"
+        );
+
+
+        input.value = "";
+
+
+        sendBtn.disabled =
+            true;
+
+
+        sendBtn.innerText =
+            "Thinking...";
+
+
+        /* -----------------------------------------------------
+           Get learner information
+           ----------------------------------------------------- */
+
+        const learnerName =
+            document.getElementById('learnerName').value
+            || "Learner";
+
+
+        const goal =
+            document.getElementById('learningGoal').value
+            || "General Learning";
+
+
+        const currentLevel =
+            document.getElementById('currentLevel').value
+            || "Beginner";
+
+
+        /* -----------------------------------------------------
+           Get known skills
+           ----------------------------------------------------- */
+
+        const rawSkills =
+            document.getElementById('knownSkills').value;
+
+
+        const knownSkills =
+            rawSkills
+                .split(',')
+                .map(skill => skill.trim())
+                .filter(
+                    skill => skill.length > 0
+                );
+
+
+        /* -----------------------------------------------------
+           Find current learning topic
+           ----------------------------------------------------- */
+
+        let currentTopic =
+            "General Learning";
+
+
+        if (activeRoadmap.length > 0) {
+
+            const incompleteNode =
+                activeRoadmap.find(
+                    node => !node.completed
+                );
+
+
+            if (incompleteNode) {
+
+                currentTopic =
+                    incompleteNode.title;
+
+            }
+
+        }
+
+
+        /* -----------------------------------------------------
+           Prepare AI request
+           ----------------------------------------------------- */
+
+        const payload = {
+
+            question:
+                question,
+
+            learner_name:
+                learnerName,
+
+            goal:
+                goal,
+
+            current_level:
+                currentLevel,
+
+            known_skills:
+                knownSkills,
+
+            current_topic:
+                currentTopic
+
+        };
+
+
+        console.log(
+            "Sending to AI:",
+            payload
+        );
+
+
+        /* -----------------------------------------------------
+           Call FastAPI /api/chat
+           ----------------------------------------------------- */
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_BASE_URL}/api/chat`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(payload)
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    `Server error: ${response.status}`
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            /* -------------------------------------------------
+               Display AI response
+               ------------------------------------------------- */
+
+            addChatMessage(
+                data.answer,
+                "ai"
+            );
+
+        }
+
+
+        catch (error) {
+
+            console.error(
+                "Chatbot error:",
+                error
+            );
+
+
+            addChatMessage(
+                "❌ Sorry, I couldn't connect to the AI Mentor. " +
+                "Please make sure the FastAPI server is running.",
+                "ai"
+            );
+
+        }
+
+
+        finally {
+
+            sendBtn.disabled =
+                false;
+
+
+            sendBtn.innerText =
+                "Send";
+
+
+            input.focus();
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
