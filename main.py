@@ -5,6 +5,7 @@ from typing import List, Optional
 import math
 
 from starlette.responses import FileResponse
+from assessment import AssessmentResult, QuizRequest, QuizResponse, QuizSubmission, create_quiz, evaluate_quiz
 
 app = FastAPI()
 
@@ -254,3 +255,16 @@ async def explain_recommendation(node_id: int):
         "node_id": node_id,
         "ai_explanation": "This milestone aligns with your broader goal by reinforcing practical application and core knowledge."
     }
+
+
+@app.post("/api/assessments/generate", response_model=QuizResponse)
+async def generate_assessment(payload: QuizRequest):
+    return create_quiz(payload)
+
+
+@app.post("/api/assessments/submit", response_model=AssessmentResult)
+async def submit_assessment(payload: QuizSubmission):
+    try:
+        return evaluate_quiz(payload)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail=str(error))
