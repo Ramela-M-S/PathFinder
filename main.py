@@ -1,12 +1,16 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List
 import math
-
 from starlette.responses import FileResponse
 
+# AI Mentor
+from ai_service import ask_ai_mentor
+
+
 app = FastAPI()
+
 
 # Enable CORS for local frontend interaction
 app.add_middleware(
@@ -17,19 +21,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/", response_class=FileResponse)
 async def read_index():
     # Serves base.html from your project root directory
     return FileResponse("base.html")
-# --- Data Schemas ---
+
+
+# ---------------------------------------------------------
+# DATA SCHEMAS
+# ---------------------------------------------------------
 
 class LearnerProfile(BaseModel):
     name: str = Field(..., example="Ramela")
-    goal: str = Field(..., example="I want to become a Backend Developer focused on cloud scaling")
+    goal: str = Field(
+        ...,
+        example="I want to become a Backend Developer focused on cloud scaling"
+    )
     current_level: str = Field(..., example="Beginner")
     weekly_hours: int = Field(default=5, ge=1, le=40)
     preferred_format: str = Field(default="No preference")
-    known_skills: List[str] = Field(default_factory=list, example=["html", "git"])
+    known_skills: List[str] = Field(
+        default_factory=list,
+        example=["html", "git"]
+    )
 
 
 class LearningNode(BaseModel):
@@ -51,10 +66,27 @@ class LearningPathResponse(BaseModel):
     nodes: List[LearningNode]
 
 
-# --- Knowledge Base Repository ---
+# ---------------------------------------------------------
+# AI CHAT REQUEST SCHEMA
+# ---------------------------------------------------------
+
+class ChatRequest(BaseModel):
+    question: str
+    learner_name: str
+    goal: str
+    current_level: str
+    known_skills: List[str] = Field(default_factory=list)
+    current_topic: str = "General Learning"
+
+
+# ---------------------------------------------------------
+# KNOWLEDGE BASE REPOSITORY
+# ---------------------------------------------------------
 
 KNOWLEDGE_BASE = {
+
     "backend": [
+
         {
             "id": 1,
             "title": "Computer Networks & HTTP Protocols",
@@ -64,6 +96,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Establishes baseline communication mechanics before building RESTful API services.",
             "skills": ["networking", "http"]
         },
+
         {
             "id": 2,
             "title": "Node.js & Express Fundamentals",
@@ -73,6 +106,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Provides the foundational runtime environment for writing server-side JavaScript applications.",
             "skills": ["node.js", "javascript", "express"]
         },
+
         {
             "id": 3,
             "title": "Database Systems & SQL Modeling",
@@ -82,6 +116,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Core backend development requires strong relational database design and SQL querying skills.",
             "skills": ["sql", "postgresql", "databases"]
         },
+
         {
             "id": 4,
             "title": "Microservices & Docker Containerization",
@@ -92,7 +127,9 @@ KNOWLEDGE_BASE = {
             "skills": ["docker", "microservices", "cloud"]
         }
     ],
+
     "frontend": [
+
         {
             "id": 101,
             "title": "Modern JavaScript (ES6+)",
@@ -102,6 +139,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Solidifies core modern language patterns prior to introducing complex UI frameworks.",
             "skills": ["javascript", "es6"]
         },
+
         {
             "id": 102,
             "title": "React.js Component Architecture",
@@ -111,6 +149,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Industry-standard UI library for building modular dynamic user interfaces.",
             "skills": ["react", "react.js"]
         },
+
         {
             "id": 103,
             "title": "State Management Patterns",
@@ -120,6 +159,7 @@ KNOWLEDGE_BASE = {
             "reasoning": "Essential for maintaining clean global application state across multi-screen flows.",
             "skills": ["redux", "state management"]
         },
+
         {
             "id": 104,
             "title": "Full-Stack Dashboard Capstone",
@@ -132,7 +172,9 @@ KNOWLEDGE_BASE = {
     ]
 }
 
+
 DEFAULT_PATH = [
+
     {
         "id": 201,
         "title": "Core Domain Fundamentals",
@@ -142,6 +184,7 @@ DEFAULT_PATH = [
         "reasoning": "Establishes baseline concepts tailored to your declared starting level.",
         "skills": []
     },
+
     {
         "id": 202,
         "title": "Applied Hands-on Specialization",
@@ -151,6 +194,7 @@ DEFAULT_PATH = [
         "reasoning": "Focuses directly on your targeted learning objective through practical building.",
         "skills": []
     },
+
     {
         "id": 203,
         "title": "Portfolio Capstone Implementation",
@@ -163,64 +207,109 @@ DEFAULT_PATH = [
 ]
 
 
-# --- Logic Helpers ---
+# ---------------------------------------------------------
+# LOGIC HELPERS
+# ---------------------------------------------------------
 
 def match_domain(goal_text: str) -> str:
+
     goal_lower = goal_text.lower()
-    if any(k in goal_lower for k in ["backend", "server", "node", "api", "database"]):
+
+    if any(
+        k in goal_lower
+        for k in ["backend", "server", "node", "api", "database"]
+    ):
         return "backend"
-    elif any(k in goal_lower for k in ["frontend", "react", "ui", "web design"]):
+
+    elif any(
+        k in goal_lower
+        for k in ["frontend", "react", "ui", "web design"]
+    ):
         return "frontend"
+
     return "default"
 
 
-# --- API Routes ---
+# ---------------------------------------------------------
+# GENERATE LEARNING PATH
+# ---------------------------------------------------------
 
 @app.post("/api/generate-path", response_model=LearningPathResponse)
 async def generate_learning_path(profile: LearnerProfile):
+
     """
-    Parses the learner profile, filters out already known skills (Skill Gap Engine),
-    and calculates estimated duration based on weekly availability.
+    Parses the learner profile, filters out already known skills
+    (Skill Gap Engine), and calculates estimated duration based
+    on weekly availability.
     """
+
     domain = match_domain(profile.goal)
+
     raw_nodes = KNOWLEDGE_BASE.get(domain, DEFAULT_PATH)
 
     # Standardize known skills to lowercase strings
-    user_skills = [s.strip().lower() for s in profile.known_skills if s.strip()]
+    user_skills = [
+        s.strip().lower()
+        for s in profile.known_skills
+        if s.strip()
+    ]
 
-    # Skill Gap Engine: Exclude modules where user already has mastery
+    # Skill Gap Engine
     recommended_nodes = []
+
     for node in raw_nodes:
+
         node_skills = node.get("skills", [])
-        has_skill = any(s in user_skills for s in node_skills)
+
+        has_skill = any(
+            s in user_skills
+            for s in node_skills
+        )
 
         if not has_skill:
-            recommended_nodes.append(LearningNode(
-                id=node["id"],
-                title=node["title"],
-                type=node["type"],
-                duration_weeks=node["duration_weeks"],
-                prerequisites=node["prerequisites"],
-                reasoning=node["reasoning"],
-                completed=False
-            ))
 
-    # If all nodes were skipped via skill match, fallback to advanced project node
+            recommended_nodes.append(
+                LearningNode(
+                    id=node["id"],
+                    title=node["title"],
+                    type=node["type"],
+                    duration_weeks=node["duration_weeks"],
+                    prerequisites=node["prerequisites"],
+                    reasoning=node["reasoning"],
+                    completed=False
+                )
+            )
+
+    # If all nodes were skipped via skill match,
+    # fallback to advanced project node
     if not recommended_nodes:
-        recommended_nodes.append(LearningNode(
-            id=999,
-            title="Advanced System Optimization Capstone",
-            type="Project",
-            duration_weeks=4,
-            prerequisites="Existing Skills",
-            reasoning="You have already mastered the core skills. This advanced project pushes your knowledge further.",
-            completed=False
-        ))
 
-    # Calculate pacing based on hours/week (assuming standard baseline is 10 hrs/week)
-    pace_factor = max(0.5, 10.0 / profile.weekly_hours)
-    total_base_weeks = sum(node.duration_weeks for node in recommended_nodes)
-    adjusted_total_weeks = math.ceil(total_base_weeks * pace_factor)
+        recommended_nodes.append(
+            LearningNode(
+                id=999,
+                title="Advanced System Optimization Capstone",
+                type="Project",
+                duration_weeks=4,
+                prerequisites="Existing Skills",
+                reasoning="You have already mastered the core skills. This advanced project pushes your knowledge further.",
+                completed=False
+            )
+        )
+
+    # Calculate pacing based on hours/week
+    pace_factor = max(
+        0.5,
+        10.0 / profile.weekly_hours
+    )
+
+    total_base_weeks = sum(
+        node.duration_weeks
+        for node in recommended_nodes
+    )
+
+    adjusted_total_weeks = math.ceil(
+        total_base_weeks * pace_factor
+    )
 
     return LearningPathResponse(
         learner_name=profile.name,
@@ -232,25 +321,73 @@ async def generate_learning_path(profile: LearnerProfile):
     )
 
 
+# ---------------------------------------------------------
+# AI EXPLANATION
+# ---------------------------------------------------------
+
 @app.get("/api/explain/{node_id}")
 async def explain_recommendation(node_id: int):
+
     """
     Returns extended AI reasoning for a specific learning node.
     """
+
     for domain in KNOWLEDGE_BASE.values():
+
         for item in domain:
+
             if item["id"] == node_id:
+
                 return {
                     "node_id": node_id,
                     "title": item["title"],
                     "ai_explanation": (
-                        f"The module '{item['title']}' was dynamically selected because it builds "
-                        f"the mandatory foundation required for high-order competencies. "
+                        f"The module '{item['title']}' was dynamically selected "
+                        f"because it builds the mandatory foundation required "
+                        f"for high-order competencies. "
                         f"Reasoning: {item['reasoning']}"
                     )
                 }
 
     return {
         "node_id": node_id,
-        "ai_explanation": "This milestone aligns with your broader goal by reinforcing practical application and core knowledge."
+        "ai_explanation": (
+            "This milestone aligns with your broader goal by reinforcing "
+            "practical application and core knowledge."
+        )
     }
+
+
+# ---------------------------------------------------------
+# 🤖 AI MENTOR CHAT
+# ---------------------------------------------------------
+
+@app.post("/api/chat")
+async def chat_with_ai(request: ChatRequest):
+
+    """
+    Sends the learner's question and profile information
+    to PathFinder AI Mentor and returns a personalized response.
+    """
+
+    try:
+
+        answer = ask_ai_mentor(
+            question=request.question,
+            learner_name=request.learner_name,
+            goal=request.goal,
+            current_level=request.current_level,
+            known_skills=request.known_skills,
+            current_topic=request.current_topic
+        )
+
+        return {
+            "answer": answer
+        }
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"AI Mentor error: {str(e)}"
+        )
