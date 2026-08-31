@@ -326,14 +326,55 @@
             color: var(--accent-emerald);
         }
 
-        .hidden {
-            display: none;
+        .hidden { display: none; }
+
+        /* Assessment Quiz Panel */
+        .assessment-panel {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--card-border);
         }
 
-        /* =========================================================
-           AI CHATBOT
-           ========================================================= */
+        .quiz-question {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--card-border);
+        }
 
+        .quiz-question:last-child {
+            border-bottom: none;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .quiz-option input {
+            width: auto;
+        }
+
+        .assessment-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            line-height: 1.7;
+        }
+
+        /* AI CHATBOT */
         .chatbot-button {
             position: fixed;
             right: 25px;
@@ -487,10 +528,7 @@
 
     <div class="layout-grid">
 
-        <!-- =====================================================
-             INPUT FORM
-             ===================================================== -->
-
+        <!-- INPUT FORM -->
         <div class="glass-panel">
 
             <div class="panel-title">
@@ -500,128 +538,45 @@
             <form id="pathForm">
 
                 <div class="form-group">
-
-                    <label for="learnerName">
-                        Learner Name
-                    </label>
-
-                    <input
-                        type="text"
-                        id="learnerName"
-                        placeholder="e.g. Rame"
-                        required
-                    >
-
+                    <label for="learnerName">Learner Name</label>
+                    <input type="text" id="learnerName" placeholder="e.g. Rame" required>
                 </div>
 
-
                 <div class="form-group">
-
-                    <label for="learningGoal">
-                        Target Role or Objective
-                    </label>
-
-                    <textarea
-                        id="learningGoal"
-                        rows="3"
-                        placeholder="e.g. I want to become a Backend Developer"
-                        required
-                    ></textarea>
-
+                    <label for="learningGoal">Target Role or Objective</label>
+                    <textarea id="learningGoal" rows="3" placeholder="e.g. I want to become a Backend Developer" required></textarea>
                 </div>
 
-
                 <div class="form-group">
-
-                    <label for="currentLevel">
-                        Current Level
-                    </label>
-
+                    <label for="currentLevel">Current Level</label>
                     <select id="currentLevel">
-
-                        <option value="Beginner">
-                            Beginner
-                        </option>
-
-                        <option value="Intermediate">
-                            Intermediate
-                        </option>
-
-                        <option value="Advanced">
-                            Advanced
-                        </option>
-
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
                     </select>
-
                 </div>
 
-
                 <div class="form-group">
-
-                    <label for="weeklyHours">
-                        Weekly Availability (Hours)
-                    </label>
-
-                    <input
-                        type="number"
-                        id="weeklyHours"
-                        value="5"
-                        min="1"
-                        max="40"
-                    >
-
+                    <label for="weeklyHours">Weekly Availability (Hours)</label>
+                    <input type="number" id="weeklyHours" value="5" min="1" max="40">
                 </div>
 
-
                 <div class="form-group">
-
-                    <label for="prefFormat">
-                        Preferred Learning Format
-                    </label>
-
+                    <label for="prefFormat">Preferred Learning Format</label>
                     <select id="prefFormat">
-
-                        <option value="No preference">
-                            Mixed Formats
-                        </option>
-
-                        <option value="Video Courses">
-                            Video Courses
-                        </option>
-
-                        <option value="Hands-on Projects">
-                            Hands-on Labs
-                        </option>
-
-                        <option value="Books & Articles">
-                            Reading / Docs
-                        </option>
-
+                        <option value="No preference">Mixed Formats</option>
+                        <option value="Video Courses">Video Courses</option>
+                        <option value="Hands-on Projects">Hands-on Labs</option>
+                        <option value="Books & Articles">Reading / Docs</option>
                     </select>
-
                 </div>
-
 
                 <div class="form-group">
-
-                    <label for="knownSkills">
-                        Known Skills (Comma Separated)
-                    </label>
-
-                    <input
-                        type="text"
-                        id="knownSkills"
-                        placeholder="e.g. html, git"
-                    >
-
+                    <label for="knownSkills">Known Skills (Comma Separated)</label>
+                    <input type="text" id="knownSkills" placeholder="e.g. html, git">
                 </div>
 
-
-                <button
-                    type="submit"
-                    class="btn-gradient"
-                    id="generateBtn"
-                >
+                <button type="submit" class="btn-gradient" id="generateBtn">
                     Map My Trail 🚀
                 </button>
 
@@ -630,124 +585,59 @@
         </div>
 
 
-        <!-- =====================================================
-             OUTPUT DASHBOARD
-             ===================================================== -->
-
+        <!-- OUTPUT DASHBOARD -->
         <div>
 
-            <div
-                id="welcomePlaceholder"
-                class="glass-panel"
-                style="text-align: center; padding: 4rem 2rem;"
-            >
-
-                <h3
-                    style="font-size: 1.5rem; font-weight: 700;"
-                >
+            <div id="welcomePlaceholder" class="glass-panel" style="text-align: center; padding: 4rem 2rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 700;">
                     Your Trail Matrix is Ready to Be Built
                 </h3>
-
-                <p
-                    style="color: var(--text-secondary); margin-top: 0.5rem;"
-                >
-                    Fill out the parameters on the left and submit
-                    to generate your persistent roadmap.
+                <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+                    Fill out the parameters on the left and submit to generate your persistent roadmap.
                 </p>
-
             </div>
 
 
-            <div
-                id="dashboardSection"
-                class="glass-panel hidden"
-            >
+            <div id="dashboardSection" class="glass-panel hidden">
 
-                <div
-                    class="panel-title"
-                    id="dashboardTitle"
-                >
+                <div class="panel-title" id="dashboardTitle">
                     Learner Dashboard
                 </div>
 
-
                 <div class="stats-grid">
-
                     <div class="stat-card">
-
-                        <div
-                            class="val"
-                            id="statTime"
-                        >
-                            0 Wks
-                        </div>
-
-                        <div class="lbl">
-                            Est. Time
-                        </div>
-
+                        <div class="val" id="statTime">0 Wks</div>
+                        <div class="lbl">Est. Time</div>
                     </div>
-
-
                     <div class="stat-card">
-
-                        <div
-                            class="val"
-                            id="statNodes"
-                        >
-                            0
-                        </div>
-
-                        <div class="lbl">
-                            Milestones
-                        </div>
-
+                        <div class="val" id="statNodes">0</div>
+                        <div class="lbl">Milestones</div>
                     </div>
-
-
                     <div class="stat-card">
-
-                        <div
-                            class="val"
-                            id="statCompleted"
-                        >
-                            0%
-                        </div>
-
-                        <div class="lbl">
-                            Progress
-                        </div>
-
+                        <div class="val" id="statCompleted">0%</div>
+                        <div class="lbl">Progress</div>
                     </div>
-
                 </div>
-
 
                 <div class="progress-bar-container">
-
-                    <div
-                        class="progress-bar-fill"
-                        id="progressFill"
-                    ></div>
-
+                    <div class="progress-bar-fill" id="progressFill"></div>
                 </div>
 
-
-                <h4
-                    style="
-                        margin-bottom: 1.25rem;
-                        font-size: 1rem;
-                        color: var(--text-secondary);
-                    "
-                >
-                    GENERATED MILESTONES & REASONING
-                </h4>
-
-
-                <div
-                    class="timeline"
-                    id="timelineContainer"
-                ></div>
+                <h4 style="margin-bottom: 1.25rem; font-size: 1rem; color: var(--text-secondary);">GENERATED MILESTONES & REASONING</h4>
+                
+                <div class="timeline" id="timelineContainer"></div>
+                
+                <!-- AI SKILL ASSESSMENT PANEL -->
+                <div class="assessment-panel">
+                    <h4 style="margin-bottom: 0.75rem; font-size: 1rem; color: var(--text-secondary);">AI SKILL ASSESSMENT</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Choose a milestone to generate an adaptive quiz and uncover revision priorities.</p>
+                    <div class="node-actions" style="margin-top: 0.75rem;">
+                        <select id="assessmentMilestone" aria-label="Assessment milestone" style="flex: 1; margin: 0;"></select>
+                        <button class="btn-action" onclick="generateAssessment()" style="white-space: nowrap;">Generate Quiz</button>
+                    </div>
+                    <div id="quizContainer"></div>
+                    <div id="assessmentResult"></div>
+                </div>
 
             </div>
 
@@ -758,772 +648,321 @@
 </div>
 
 
-<!-- =============================================================
-     AI CHATBOT BUTTON
-     ============================================================= -->
-
-<button
-    class="chatbot-button"
-    onclick="toggleChatbot()"
-    title="Open AI Mentor"
->
+<!-- AI CHATBOT BUTTON -->
+<button class="chatbot-button" onclick="toggleChatbot()" title="Open AI Mentor">
     🤖
 </button>
 
 
-<!-- =============================================================
-     AI CHATBOT PANEL
-     ============================================================= -->
-
-<div
-    class="chatbot-panel"
-    id="chatbotPanel"
->
-
+<!-- AI CHATBOT PANEL -->
+<div class="chatbot-panel" id="chatbotPanel">
     <div class="chat-header">
-
         <div>
-
-            <h3>
-                🤖 PathFinder AI Mentor
-            </h3>
-
-            <small>
-                Personalized Learning Assistant
-            </small>
-
+            <h3>🤖 PathFinder AI Mentor</h3>
+            <small>Personalized Learning Assistant</small>
         </div>
-
-
-        <button
-            class="chat-close"
-            onclick="toggleChatbot()"
-        >
-            ✕
-        </button>
-
+        <button class="chat-close" onclick="toggleChatbot()">✕</button>
     </div>
 
-
-    <div
-        class="chat-messages"
-        id="chatMessages"
-    >
-
+    <div class="chat-messages" id="chatMessages">
         <div class="chat-message ai">
-
             👋 Hi! I'm your PathFinder AI Mentor.
 
-            Ask me anything about your learning path, skills,
-            projects, or current topic.
-
+            Ask me anything about your learning path, skills, projects, or current topic.
         </div>
-
     </div>
-
 
     <div class="chat-input-area">
-
-        <input
-            type="text"
-            id="chatInput"
-            placeholder="Ask your AI mentor..."
-            onkeydown="
-                if(event.key === 'Enter') {
-                    sendChatMessage();
-                }
-            "
-        >
-
-
-        <button
-            class="btn-gradient chat-send"
-            onclick="sendChatMessage()"
-            id="chatSendBtn"
-        >
+        <input type="text" id="chatInput" placeholder="Ask your AI mentor..." onkeydown="if(event.key === 'Enter') sendChatMessage();">
+        <button class="btn-gradient chat-send" onclick="sendChatMessage()" id="chatSendBtn">
             Send
         </button>
-
     </div>
-
 </div>
 
 
 <script>
-
-    /* =========================================================
-       API CONFIGURATION
-       ========================================================= */
-
     const API_BASE_URL = "http://127.0.0.1:8000";
-
     let activeRoadmap = [];
+    let currentQuiz = null;
 
+    /* GENERATE LEARNING PATH */
+    document.getElementById('pathForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-    /* =========================================================
-       GENERATE LEARNING PATH
-       ========================================================= */
+        const generateBtn = document.getElementById('generateBtn');
+        generateBtn.innerText = "Generating AI Trail...";
+        generateBtn.disabled = true;
 
-    document
-        .getElementById('pathForm')
-        .addEventListener('submit', async function(e) {
+        const rawSkills = document.getElementById('knownSkills').value;
+        const knownSkillsList = rawSkills.split(',').map(s => s.trim()).filter(s => s.length > 0);
 
-            e.preventDefault();
+        const payload = {
+            name: document.getElementById('learnerName').value,
+            goal: document.getElementById('learningGoal').value,
+            current_level: document.getElementById('currentLevel').value,
+            weekly_hours: parseInt(document.getElementById('weeklyHours').value),
+            preferred_format: document.getElementById('prefFormat').value,
+            known_skills: knownSkillsList
+        };
 
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/generate-path`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
 
-            const generateBtn =
-                document.getElementById('generateBtn');
-
-            generateBtn.innerText =
-                "Generating AI Trail...";
-
-            generateBtn.disabled = true;
-
-
-            const rawSkills =
-                document.getElementById('knownSkills').value;
-
-
-            const knownSkillsList =
-                rawSkills
-                    .split(',')
-                    .map(s => s.trim())
-                    .filter(s => s.length > 0);
-
-
-            const payload = {
-
-                name:
-                    document.getElementById('learnerName').value,
-
-                goal:
-                    document.getElementById('learningGoal').value,
-
-                current_level:
-                    document.getElementById('currentLevel').value,
-
-                weekly_hours:
-                    parseInt(
-                        document.getElementById('weeklyHours').value
-                    ),
-
-                preferred_format:
-                    document.getElementById('prefFormat').value,
-
-                known_skills:
-                    knownSkillsList
-
-            };
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        `${API_BASE_URL}/api/generate-path`,
-                        {
-                            method: 'POST',
-
-                            headers: {
-                                'Content-Type':
-                                    'application/json'
-                            },
-
-                            body:
-                                JSON.stringify(payload)
-                        }
-                    );
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        `Server status: ${response.status}`
-                    );
-
-                }
-
-
-                const data =
-                    await response.json();
-
-
-                activeRoadmap =
-                    data.nodes;
-
-
-                document
-                    .getElementById('welcomePlaceholder')
-                    .classList
-                    .add('hidden');
-
-
-                document
-                    .getElementById('dashboardSection')
-                    .classList
-                    .remove('hidden');
-
-
-                document
-                    .getElementById('dashboardTitle')
-                    .innerText =
-                    `${data.learner_name}'s Trail Matrix`;
-
-
-                document
-                    .getElementById('statTime')
-                    .innerText =
-                    `~${data.total_estimated_weeks} Wks`;
-
-
-                document
-                    .getElementById('statNodes')
-                    .innerText =
-                    data.milestone_count;
-
-
-                renderTimeline();
-
+            if (!response.ok) {
+                throw new Error(`Server status: ${response.status}`);
             }
 
-            catch (error) {
+            const data = await response.json();
+            activeRoadmap = data.nodes;
 
-                alert(
-                    `Error: ${error.message}\n` +
-                    `Make sure your FastAPI server is running!`
-                );
+            document.getElementById('welcomePlaceholder').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('dashboardTitle').innerText = `${data.learner_name}'s Trail Matrix`;
+            document.getElementById('statTime').innerText = `~${data.total_estimated_weeks} Wks`;
+            document.getElementById('statNodes').innerText = data.milestone_count;
 
-            }
+            renderTimeline();
+        } catch (error) {
+            alert(`Error: ${error.message}\nMake sure your FastAPI server is running!`);
+        } finally {
+            generateBtn.innerText = "Map My Trail 🚀";
+            generateBtn.disabled = false;
+        }
+    });
 
-            finally {
-
-                generateBtn.innerText =
-                    "Map My Trail 🚀";
-
-                generateBtn.disabled =
-                    false;
-
-            }
-
-        });
-
-
-    /* =========================================================
-       RENDER ROADMAP
-       ========================================================= */
-
+    /* RENDER ROADMAP */
     function renderTimeline() {
-
-        const container =
-            document.getElementById('timelineContainer');
-
+        const container = document.getElementById('timelineContainer');
         container.innerHTML = '';
 
         let completedCount = 0;
 
-
         activeRoadmap.forEach((item, index) => {
+            if (item.completed) completedCount++;
 
-            if (item.completed) {
-
-                completedCount++;
-
-            }
-
-
-            const div =
-                document.createElement('div');
-
-
-            div.className =
-                `timeline-card ${
-                    item.completed ? 'completed' : ''
-                }`;
-
+            const div = document.createElement('div');
+            div.className = `timeline-card ${item.completed ? 'completed' : ''}`;
 
             div.innerHTML = `
-
                 <div class="node-meta">
-
-                    <div class="node-title">
-                        ${index + 1}. ${item.title}
-                    </div>
-
-                    <span class="type-tag">
-                        ${item.type}
-                    </span>
-
+                    <div class="node-title">${index + 1}. ${item.title}</div>
+                    <span class="type-tag">${item.type}</span>
                 </div>
 
-
-                <div
-                    style="
-                        font-size: 0.8rem;
-                        color: var(--text-secondary);
-                    "
-                >
-
-                    ⏱️ Duration:
-                    <strong>
-                        ${item.duration_weeks} weeks
-                    </strong>
-
-                    |
-
-                    Prerequisites:
-                    <strong>
-                        ${item.prerequisites}
-                    </strong>
-
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                    ⏱️ Duration: <strong>${item.duration_weeks} weeks</strong> | Prerequisites: <strong>${item.prerequisites}</strong>
                 </div>
-
 
                 <div class="ai-insight">
-
-                    <strong>
-                        💡 AI Reasoning:
-                    </strong>
-
-                    ${item.reasoning}
-
+                    <strong>💡 AI Reasoning:</strong> ${item.reasoning}
                 </div>
-
 
                 <div class="node-actions">
-
-                    <button
-                        class="btn-action ${
-                            item.completed ? 'active' : ''
-                        }"
-                        onclick="toggleComplete(${index})"
-                    >
-
-                        ${
-                            item.completed
-                            ? '✓ Completed'
-                            : 'Mark Complete'
-                        }
-
+                    <button class="btn-action ${item.completed ? 'active' : ''}" onclick="toggleComplete(${index})">
+                        ${item.completed ? '✓ Completed' : 'Mark Complete'}
                     </button>
 
-
-                    <button
-                        class="btn-action"
-                        onclick="
-                            fetchExplanation(
-                                ${item.node_template_id || item.id}
-                            )
-                        "
-                    >
+                    <button class="btn-action" onclick="fetchExplanation(${item.node_template_id || item.id})">
                         Ask Assistant
                     </button>
-
                 </div>
-
             `;
 
-
             container.appendChild(div);
-
         });
 
+        const progressPct = activeRoadmap.length > 0 ? Math.round((completedCount / activeRoadmap.length) * 100) : 0;
+        document.getElementById('statCompleted').innerText = `${progressPct}%`;
+        document.getElementById('progressFill').style.width = `${progressPct}%`;
 
-        const progressPct =
-            activeRoadmap.length > 0
-            ? Math.round(
-                (completedCount / activeRoadmap.length) * 100
-              )
-            : 0;
-
-
-        document
-            .getElementById('statCompleted')
-            .innerText =
-            `${progressPct}%`;
-
-
-        document
-            .getElementById('progressFill')
-            .style.width =
-            `${progressPct}%`;
-
+        renderAssessmentMilestones();
     }
 
+    function renderAssessmentMilestones() {
+        const selector = document.getElementById('assessmentMilestone');
+        if (selector) {
+            selector.innerHTML = activeRoadmap.map(item => `<option value="${item.id}">${item.title}</option>`).join('');
+        }
+    }
 
-    /* =========================================================
-       TOGGLE MILESTONE COMPLETE
-       ========================================================= */
+    async function generateAssessment() {
+        const selector = document.getElementById('assessmentMilestone');
+        if (!selector || !selector.value) return;
 
+        const milestone = activeRoadmap.find(item => String(item.id) === selector.value);
+        if (!milestone) return;
+
+        const response = await fetch(`${API_BASE_URL}/api/assessments/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                milestone_id: milestone.id,
+                milestone_title: milestone.title,
+                current_level: document.getElementById('currentLevel').value,
+                known_skills: document.getElementById('knownSkills').value.split(',').map(skill => skill.trim()).filter(Boolean)
+            })
+        });
+
+        if (!response.ok) {
+            alert('Unable to generate the assessment.');
+            return;
+        }
+
+        currentQuiz = await response.json();
+        document.getElementById('assessmentResult').innerHTML = '';
+        document.getElementById('quizContainer').innerHTML = `
+            <form id="quizForm" style="margin-top: 1rem;">
+                <div class="ai-insight"><strong>${currentQuiz.milestone_title}</strong> assessment generated for your current profile.</div>
+                ${currentQuiz.questions.map((question, index) => `
+                    <div class="quiz-question">
+                        <strong>${index + 1}. ${question.question}</strong>
+                        <div class="quiz-options">
+                            ${question.options.map((option, optionIndex) => `
+                                <label class="quiz-option"><input type="radio" name="question-${question.id}" value="${optionIndex}" required> ${option}</label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+                <button type="submit" class="btn-gradient" style="margin-top: 1rem;">Submit Assessment</button>
+            </form>
+        `;
+        document.getElementById('quizForm').addEventListener('submit', submitAssessment);
+    }
+
+    async function submitAssessment(event) {
+        event.preventDefault();
+        const answers = {};
+        currentQuiz.questions.forEach(question => {
+            answers[question.id] = Number(document.querySelector(`input[name="question-${question.id}"]:checked`).value);
+        });
+
+        const response = await fetch(`${API_BASE_URL}/api/assessments/submit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quiz_id: currentQuiz.quiz_id, answers })
+        });
+
+        if (!response.ok) {
+            alert('Unable to score the assessment. Please generate a new quiz.');
+            return;
+        }
+
+        const result = await response.json();
+        document.getElementById('assessmentResult').innerHTML = `
+            <div class="assessment-result">
+                <strong>Assessment score: ${result.score}/${result.total_questions} (${result.percentage}%)</strong><br>
+                <span>Weak areas: ${result.weak_areas.length ? result.weak_areas.join(', ') : 'None identified'}</span><br>
+                <span>Recommended revision: ${result.revision_topics.length ? result.revision_topics.join(', ') : 'You are ready to advance'}</span><br>
+                <span>${result.next_action}</span>
+            </div>
+        `;
+        document.getElementById('quizContainer').innerHTML = '';
+    }
+
+    /* TOGGLE MILESTONE COMPLETE */
     async function toggleComplete(index) {
-
-        const item =
-            activeRoadmap[index];
-
-
+        const item = activeRoadmap[index];
         try {
-
-            const response =
-                await fetch(
-                    `${API_BASE_URL}/api/nodes/${item.id}/toggle`,
-                    {
-                        method: 'PATCH'
-                    }
-                );
-
-
+            const response = await fetch(`${API_BASE_URL}/api/nodes/${item.id}/toggle`, { method: 'PATCH' });
             if (response.ok) {
-
-                const updated =
-                    await response.json();
-
-                activeRoadmap[index].completed =
-                    updated.completed;
-
+                const updated = await response.json();
+                activeRoadmap[index].completed = updated.completed;
+            } else {
+                activeRoadmap[index].completed = !activeRoadmap[index].completed;
             }
-
-            else {
-
-                activeRoadmap[index].completed =
-                    !activeRoadmap[index].completed;
-
-            }
-
+        } catch (err) {
+            activeRoadmap[index].completed = !activeRoadmap[index].completed;
         }
-
-        catch (err) {
-
-            activeRoadmap[index].completed =
-                !activeRoadmap[index].completed;
-
-        }
-
-
         renderTimeline();
-
     }
 
-
-    /* =========================================================
-       EXISTING AI EXPLANATION
-       ========================================================= */
-
+    /* EXISTING AI EXPLANATION */
     async function fetchExplanation(templateId) {
-
         try {
-
-            const response =
-                await fetch(
-                    `${API_BASE_URL}/api/explain/${templateId}`
-                );
-
-
-            if (!response.ok) {
-
-                throw new Error(
-                    "Could not load explanation."
-                );
-
-            }
-
-
-            const data =
-                await response.json();
-
-
-            alert(
-                `AI Assistant Insight:\n\n${data.ai_explanation}`
-            );
-
+            const response = await fetch(`${API_BASE_URL}/api/explain/${templateId}`);
+            if (!response.ok) throw new Error("Could not load explanation.");
+            const data = await response.json();
+            alert(`AI Assistant Insight:\n\n${data.ai_explanation}`);
+        } catch (error) {
+            alert(`Assistant error: ${error.message}`);
         }
-
-        catch (error) {
-
-            alert(
-                `Assistant error: ${error.message}`
-            );
-
-        }
-
     }
 
-
-    /* =========================================================
-       AI CHATBOT
-       ========================================================= */
-
+    /* AI CHATBOT */
     function toggleChatbot() {
-
-        const panel =
-            document.getElementById('chatbotPanel');
-
-
+        const panel = document.getElementById('chatbotPanel');
         panel.classList.toggle('open');
-
-
         if (panel.classList.contains('open')) {
-
-            document
-                .getElementById('chatInput')
-                .focus();
-
+            document.getElementById('chatInput').focus();
         }
-
     }
-
-
-    /* =========================================================
-       ADD MESSAGE TO CHAT
-       ========================================================= */
 
     function addChatMessage(message, type) {
-
-        const messages =
-            document.getElementById('chatMessages');
-
-
-        const div =
-            document.createElement('div');
-
-
-        div.className =
-            `chat-message ${type}`;
-
-
-        div.innerText =
-            message;
-
-
+        const messages = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `chat-message ${type}`;
+        div.innerText = message;
         messages.appendChild(div);
-
-
-        messages.scrollTop =
-            messages.scrollHeight;
-
+        messages.scrollTop = messages.scrollHeight;
     }
-
-
-    /* =========================================================
-       SEND MESSAGE TO AI
-       ========================================================= */
 
     async function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSendBtn');
+        const question = input.value.trim();
+        if (!question) return;
 
-        const input =
-            document.getElementById('chatInput');
-
-
-        const sendBtn =
-            document.getElementById('chatSendBtn');
-
-
-        const question =
-            input.value.trim();
-
-
-        if (!question) {
-
-            return;
-
-        }
-
-
-        /* -----------------------------------------------------
-           Show user's message
-           ----------------------------------------------------- */
-
-        addChatMessage(
-            question,
-            "user"
-        );
-
-
+        addChatMessage(question, "user");
         input.value = "";
+        sendBtn.disabled = true;
+        sendBtn.innerText = "Thinking...";
 
+        const learnerName = document.getElementById('learnerName').value || "Learner";
+        const goal = document.getElementById('learningGoal').value || "General Learning";
+        const currentLevel = document.getElementById('currentLevel').value || "Beginner";
+        const rawSkills = document.getElementById('knownSkills').value;
+        const knownSkills = rawSkills.split(',').map(s => s.trim()).filter(s => s.length > 0);
 
-        sendBtn.disabled =
-            true;
-
-
-        sendBtn.innerText =
-            "Thinking...";
-
-
-        /* -----------------------------------------------------
-           Get learner information
-           ----------------------------------------------------- */
-
-        const learnerName =
-            document.getElementById('learnerName').value
-            || "Learner";
-
-
-        const goal =
-            document.getElementById('learningGoal').value
-            || "General Learning";
-
-
-        const currentLevel =
-            document.getElementById('currentLevel').value
-            || "Beginner";
-
-
-        /* -----------------------------------------------------
-           Get known skills
-           ----------------------------------------------------- */
-
-        const rawSkills =
-            document.getElementById('knownSkills').value;
-
-
-        const knownSkills =
-            rawSkills
-                .split(',')
-                .map(skill => skill.trim())
-                .filter(
-                    skill => skill.length > 0
-                );
-
-
-        /* -----------------------------------------------------
-           Find current learning topic
-           ----------------------------------------------------- */
-
-        let currentTopic =
-            "General Learning";
-
-
+        let currentTopic = "General Learning";
         if (activeRoadmap.length > 0) {
-
-            const incompleteNode =
-                activeRoadmap.find(
-                    node => !node.completed
-                );
-
-
+            const incompleteNode = activeRoadmap.find(node => !node.completed);
             if (incompleteNode) {
-
-                currentTopic =
-                    incompleteNode.title;
-
+                currentTopic = incompleteNode.title;
             }
-
         }
-
-
-        /* -----------------------------------------------------
-           Prepare AI request
-           ----------------------------------------------------- */
 
         const payload = {
-
-            question:
-                question,
-
-            learner_name:
-                learnerName,
-
-            goal:
-                goal,
-
-            current_level:
-                currentLevel,
-
-            known_skills:
-                knownSkills,
-
-            current_topic:
-                currentTopic
-
+            question: question,
+            learner_name: learnerName,
+            goal: goal,
+            current_level: currentLevel,
+            known_skills: knownSkills,
+            current_topic: currentTopic
         };
 
-
-        console.log(
-            "Sending to AI:",
-            payload
-        );
-
-
-        /* -----------------------------------------------------
-           Call FastAPI /api/chat
-           ----------------------------------------------------- */
-
         try {
+            const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
 
-            const response =
-                await fetch(
-                    `${API_BASE_URL}/api/chat`,
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body:
-                            JSON.stringify(payload)
-                    }
-                );
-
-
-            if (!response.ok) {
-
-                throw new Error(
-                    `Server error: ${response.status}`
-                );
-
-            }
-
-
-            const data =
-                await response.json();
-
-
-            /* -------------------------------------------------
-               Display AI response
-               ------------------------------------------------- */
-
-            addChatMessage(
-                data.answer,
-                "ai"
-            );
-
-        }
-
-
-        catch (error) {
-
-            console.error(
-                "Chatbot error:",
-                error
-            );
-
-
-            addChatMessage(
-                "❌ Sorry, I couldn't connect to the AI Mentor. " +
-                "Please make sure the FastAPI server is running.",
-                "ai"
-            );
-
-        }
-
-
-        finally {
-
-            sendBtn.disabled =
-                false;
-
-
-            sendBtn.innerText =
-                "Send";
-
-
+            if (!response.ok) throw new Error(`Server error: ${response.status}`);
+            const data = await response.json();
+            addChatMessage(data.answer, "ai");
+        } catch (error) {
+            addChatMessage("❌ Could not connect to AI Mentor. Please check if FastAPI is running.", "ai");
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.innerText = "Send";
             input.focus();
-
         }
-
     }
-
 </script>
 
 </body>

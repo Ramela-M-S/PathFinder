@@ -5,7 +5,13 @@ from typing import List
 import math
 from starlette.responses import FileResponse
 
-# AI Mentor
+# Assessment Service Imports
+from assessment import (
+    AssessmentResult, QuizRequest, QuizResponse, QuizSubmission,
+    create_quiz, evaluate_quiz
+)
+
+# AI Mentor Import
 from ai_service import ask_ai_mentor
 
 
@@ -359,7 +365,7 @@ async def explain_recommendation(node_id: int):
 
 
 # ---------------------------------------------------------
-# 🤖 AI MENTOR CHAT
+# 🤖 AI MENTOR CHAT (Feature 1)
 # ---------------------------------------------------------
 
 @app.post("/api/chat")
@@ -391,3 +397,20 @@ async def chat_with_ai(request: ChatRequest):
             status_code=500,
             detail=f"AI Mentor error: {str(e)}"
         )
+
+
+# ---------------------------------------------------------
+# 📝 AI SKILL ASSESSMENT (Feature 2)
+# ---------------------------------------------------------
+
+@app.post("/api/assessments/generate", response_model=QuizResponse)
+async def generate_assessment(payload: QuizRequest):
+    return create_quiz(payload)
+
+
+@app.post("/api/assessments/submit", response_model=AssessmentResult)
+async def submit_assessment(payload: QuizSubmission):
+    try:
+        return evaluate_quiz(payload)
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail=str(error))
